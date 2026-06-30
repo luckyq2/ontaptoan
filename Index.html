@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Ôn Tập Toán Lớp 4</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .container { background-color: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 650px; text-align: center; }
+    h2 { color: #1a73e8; margin-top: 0; margin-bottom: 20px; font-size: 1.6em; }
+    .progress { font-weight: bold; color: #5f6368; margin-bottom: 20px; font-size: 1.1em; }
+    .question-box { background-color: #f8f9fa; border-left: 5px solid #1a73e8; padding: 18px; margin-bottom: 20px; text-align: left; font-size: 1.2em; line-height: 1.6; border-radius: 4px; box-sizing: border-box; }
+    
+    .input-group { margin-bottom: 15px; text-align: left; }
+    .input-label { font-weight: bold; color: #1a73e8; margin-bottom: 5px; display: block; font-size: 0.95em; }
+    input[type="text"] { width: 100%; padding: 11px; border: 2px solid #dadce0; border-radius: 6px; font-size: 1.05em; box-sizing: border-box; transition: border-color 0.2s; }
+    input[type="text"]:focus { border-color: #1a73e8; outline: none; }
+    
+    .step-container { background: #f1f3f4; padding: 15px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #e8eaed; }
+    
+    button { background-color: #1a73e8; color: white; border: none; padding: 13px 24px; font-size: 1.1em; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; transition: background-color 0.2s; margin-top: 10px; }
+    button:hover { background-color: #1557b0; }
+    .message { margin-top: 15px; font-weight: bold; min-height: 25px; font-size: 1.1em; }
+    .success { color: #137333; }
+    .error { color: #c5221f; }
+    .math-img { max-width: 100%; height: auto; max-height: 220px; margin: 10px 0 20px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: none; object-fit: cover; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>HỆ THỐNG ÔN TẬP TOÁN LỚP 4</h2>
+  
+  <div id="login-screen">
+    <p style="font-size: 1.1em; color: #5f6368;">Vui lòng nhập tên của em để bắt đầu:</p>
+    <input type="text" id="student-name" placeholder="Nhập họ và tên học sinh...">
+    <button onclick="batDauHoc()">Bắt đầu làm bài</button>
+    <div id="login-msg" style="color: #c5221f; margin-top: 10px; font-weight: bold;"></div>
+  </div>
+
+  <div id="quiz-screen" style="display: none;">
+    <div class="progress" id="progress-text">Câu hỏi: 1 / 100</div>
+    <div class="question-box" id="question-text">Đang tải nội dung...</div>
+    
+    <img id="question-image" class="math-img" src="" alt="Hình minh họa bài toán">
+    
+    <div id="single-input-zone" style="margin-bottom: 15px;">
+      <input type="text" id="answer-input" placeholder="Nhập câu trả lời..." autocomplete="off">
+    </div>
+
+    <div id="multi-input-zone" style="display: none;">
+      <div class="step-container">
+        <div class="input-group">
+          <span class="input-label">Lời giải:</span>
+          <input type="text" id="lg1" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Phép tính:</span>
+          <input type="text" id="pt1" autocomplete="off">
+        </div>
+      </div>
+      
+      <div class="step-container">
+        <div class="input-group">
+          <span class="input-label">Lời giải:</span>
+          <input type="text" id="lg2" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Phép tính:</span>
+          <input type="text" id="pt2" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="step-container">
+        <div class="input-group">
+          <span class="input-label">Lời giải:</span>
+          <input type="text" id="lg3" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <span class="input-label">Phép tính hoặc đáp số:</span>
+          <input type="text" id="pt3" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <button id="submit-btn" onclick="kiemTraKhaiQuat()">Kiểm tra kết quả</button>
+    <div id="msg-box" class="message"></div>
+  </div>
+</div>
+
+<script>
+  // Ngân hàng dữ liệu 100 câu hỏi ôn tập
+  const dataQuestions = [
+    { id: 1, q: "Trong các số: 14, 25, 106, 397, 2028, 5641. Những số nào là số lẻ? (Ghi các số cách nhau bởi dấu phẩy)", ans: "25,397,5641" },
+    { id: 2, q: "Trong các số: 90, 111, 452, 879, 1003, 9996. Những số nào là số chẵn? (Ghi các số cách nhau bởi dấu phẩy)", ans: "90,452,9996" },
+    { id: 3, q: "Trong các số: 312, 545, 1024, 7863, 12450, 89111. Số chẵn lớn nhất là số nào?", ans: "12450" },
+    { id: 4, q: "Trong các số: 88, 201, 746, 993, 12054, 45387. Số lẻ nhỏ nhất là số nào?", ans: "201" },
+    { id: 5, q: "Trong các số: 500, 607, 2314, 5679, 44322, 91005. Tổng chữ số tận cùng của các số chẵn trong dãy bằng bao nhiêu?", ans: "6" },
+    { id: 6, q: "Viết tiếp 3 số chẵn liên tiếp vào dãy sau: 46; 48; 50; ...; ...; ... (Ghi các số cách nhau bởi dấu phẩy)", ans: "52,54,56" },
+    { id: 7, q: "Viết tiếp 3 số lẻ liên tiếp vào dãy sau: 101; 103; 105; ...; ...; ... (Ghi các số cách nhau bởi dấu phẩy)", ans: "107,109,111" },
+    { id: 8, q: "Điền số nhà còn thiếu vào dãy số nhà chẵn: 204; 206; 208; ...; ...; 214 (Ghi các số cách nhau bởi dấu phẩy)", ans: "210,212" },
+    { id: 9, q: "Điền số nhà còn thiếu vào dãy số nhà lẻ: 511; 513; 515; ...; ...; 521 (Ghi các số cách nhau bởi dấu phẩy)", ans: "517,519" },
+    { id: 10, q: "Hai số chẵn liên tiếp hơn kém nhau bao nhiêu đơn vị?", ans: "2" },
+    { id: 11, q: "Tìm số chẵn liền sau của số 3456.", ans: "3458" },
+    { id: 12, q: "Tìm số lẻ liền trước của số 10 001.", ans: "9999" },
+    { id: 13, q: "Từ số 20 đến số 53 có bao nhiêu số chẵn?", ans: "17" },
+    { id: 14, q: "Từ số 115 đến số 140 có bao nhiêu số lẻ?", ans: "13" },
+    { id: 15, q: "Tính tổng của số chẵn lớn nhất có 2 chữ số và số lẻ nhỏ nhất có 3 chữ số.", ans: "199" },
+    { id: 16, q: "Từ các thẻ số 3, 6, 8, hãy lập tất cả các số chẵn có hai chữ số khác nhau. (Viết các số theo thứ tự từ bé đến lớn, cách nhau bởi dấu phẩy)", ans: "36,38,68,86" },
+    { id: 17, q: "Từ các thẻ số 1, 4, 7, hãy lập tất cả các số lẻ có hai chữ số khác nhau. (Viết từ bé đến lớn, cách nhau bởi dấu phẩy)", ans: "17,41,47,71" },
+    { id: 18, q: "Từ các thẻ số 0, 5, 2, lập được bao nhiêu số chẵn có ba chữ số khác nhau?", ans: "3" },
+    { id: 19, q: "Từ các thẻ số 9, 2, 4, lập số lẻ lớn nhất có ba chữ số khác nhau.", ans: "429" },
+    { id: 20, q: "Cho ba chữ số 5, 8, 0. Tìm hiệu giữa số chẵn lớn nhất và số lẻ nhỏ nhất có 3 chữ số lập được từ các chữ số trên.", ans: "342" },
+    { id: 21, q: "Sắp xếp các số sau theo thứ tự từ bé đến lớn: 23 451, 23 540, 22 999, 24 002. (Cách nhau bởi dấu phẩy)", ans: "22999,23451,23540,24002" },
+    { id: 22, q: "Sắp xếp các số sau theo thứ tự từ lớn đến bé: 56 073, 56 702, 55 980, 57 000. (Cách nhau bởi dấu phẩy)", ans: "57000,56702,56073,55980" },
+    { id: 23, q: "Trong các số: 12 856, 12 587, 13 002, 12 990. Số nào có hàng trăm là chữ số chẵn nhỏ nhất?", ans: "13002" },
+    { id: 24, q: "Trong các số: 89 204, 89 024, 89 420, 89 042. Số lẻ lớn nhất trong nhóm này là số nào?", ans: "không có" },
+    { id: 25, q: "Tìm số lớn nhất trong dãy số sau: 45 123, 45 321, 45 213, 45 132.", ans: "45321" },
+    { id: 26, q: "Làm tròn số 45 382 đến hàng chục.", ans: "45380" },
+    { id: 27, q: "Làm tròn số 78 219 đến hàng trăm.", ans: "78200" },
+    { id: 28, q: "Làm tròn số 12 953 đến hàng nghìn.", ans: "13000" },
+    { id: 29, q: "Làm tròn số 84 102 đến hàng chục nghìn.", ans: "80000" },
+    { id: 30, q: "Cho số 65 374. Khi làm tròn số này đến hàng chục nghìn ta được số nào?", ans: "70000" },
+    { id: 31, q: "Tính giá trị của biểu thức A = 150 + a với a = 45.", ans: "195" },
+    { id: 32, q: "Tính giá trị của biểu thức B = 230 - b với b = 35.", ans: "195" },
+    { id: 33, q: "Tính giá trị của biểu thức C = 125 x m với m = 4.", ans: "500" },
+    { id: 34, q: "Tính giá trị của biểu thức D = 480 : n với n = 6.", ans: "80" },
+    { id: 35, q: "Tính giá trị của biểu thức E = (x + 15) x 3 với x = 5.", ans: "60" },
+    { id: 36, q: "Tính chu vi P của hình vuông có cạnh a với a = 15 cm.", ans: "60" },
+    { id: 37, q: "Tính diện tích S của hình vuông có cạnh a với a = 12 cm.", ans: "144" },
+    { id: 38, q: "Tính giá trị của biểu thức 50 - 4 x x tương ứng với x = 5.", ans: "30" },
+    { id: 39, q: "Tìm m trong các số (1, 2, 3, 4) để biểu thức A = 20 : (5 - m) có giá trị lớn nhất.", ans: "4" },
+    { id: 40, q: "Tìm x trong các số (3, 4, 5) để biểu thức B = 100 - 15 x x có giá trị nhỏ nhất.", ans: "5" },
+    { id: 41, q: "Tính giá trị biểu thức a + b với a = 45, b = 55.", ans: "100" },
+    { id: 42, q: "Tính giá trị biểu thức a - b x 2 với a = 50, b = 15.", ans: "20" },
+    { id: 43, q: "Tính giá trị biểu thức m x n + 10 với m = 8, n = 5.", ans: "50" },
+    { id: 44, q: "Tính giá trị biểu thức (g + h) : 4 với g = 25, h = 15.", ans: "10" },
+    { id: 45, q: "Tính giá trị biểu thức x x 3 - y với x = 20, y = 12.", ans: "48" },
+    { id: 46, q: "Tính chu vi P của hình chữ nhật có chiều dài a = 15 cm và chiều rộng b = 10 cm.", ans: "50" },
+    { id: 47, q: "Tính chu vi P của hình chữ nhật có chiều dài a = 32 cm và chiều rộng b = 18 cm.", ans: "100" },
+    { id: 48, q: "Tính chu vi P của hình chữ nhật có chiều dài a = 45 dm và chiều rộng b = 25 dm.", ans: "140" },
+    { id: 49, q: "Tính chu vi P của hình chữ nhật có chiều dài a = 60 m và chiều rộng b = 40 m.", ans: "200" },
+    { id: 50, q: "Tính chu vi P của hình chữ nhật có chiều dài a = 120 mm và chiều rộng b = 80 mm.", ans: "400" },
+    { id: 51, q: "Tính giá trị biểu thức a + b + c với a = 12, b = 23, c = 45.", ans: "80" },
+    { id: 52, q: "Tính giá trị biểu thức a x b - c với a = 5, b = 6, c = 12.", ans: "18" },
+    { id: 53, q: "Tính giá trị biểu thức m - (n + p) với m = 100, n = 35, p = 15.", ans: "50" },
+    { id: 54, q: "Tính giá trị biểu thức x + y x z với x = 40, y = 5, z = 8.", ans: "80" },
+    { id: 55, q: "Tính giá trị biểu thức (a + b) : c với a = 45, b = 15, c = 5.", ans: "12" },
+    { id: 56, q: "Tính chu vi P của hình tam giác có độ dài ba cạnh lần lượt là a = 12 cm, b = 15 cm, c = 18 cm.", ans: "45" },
+    { id: 57, q: "Tính chu vi P của hình tam giác có độ dài ba cạnh lần lượt là a = 35 dm, b = 40 dm, c = 45 dm.", ans: "120" },
+    { id: 58, q: "Tính chu vi P của hình tam giác có độ dài ba cạnh lần lượt là a = 120 mm, b = 150 mm, c = 200 mm.", ans: "470" },
+    { id: 59, q: "Tính chu vi P của hình tam giác có độ dài ba cạnh lần lượt là a = 55 cm, b = 62 cm, c = 73 cm.", ans: "190" },
+    { id: 60, q: "Tính chu vi P của hình tam giác có độ dài ba cạnh lần lượt là a = 21 m, b = 25 m, c = 30 m.", ans: "76" },
+    { id: 61, q: "Với m = 8, n = 4, tính giá trị của biểu thức m x n.", ans: "32" },
+    { id: 62, q: "Với x = 12, y = 3, giá trị của biểu thức y x x gấp mấy lần giá trị biểu thức x : y?", ans: "9" },
+    { id: 63, q: "Điền dấu thích hợp (<, >, =) vào chỗ trống: Với a = 5, thì 35 + 5 x a ...... 60.", ans: "=" },
+    { id: 64, q: "Quãng đường M-N-P-Q gồm 3 đoạn. Đoạn MN = 10 km, NP = x km, PQ = y km. Tính độ dài quãng đường với x = 12 km, y = 15 km.", ans: "37" },
+    { id: 65, q: "Một xe tải chở 3 kiện hàng nặng lần lượt là a kg, b kg, c kg. Tính tổng khối lượng hàng với a = 200, b = 350, c = 150.", ans: "700" },
+    { id: 66, q: "Tìm giá trị biểu thức (m - 5) x 8 với m = 10.", ans: "40" },
+    { id: 67, q: "Tính giá trị biểu thức 150 - a x a với a = 9.", ans: "69" },
+    { id: 68, q: "Với biểu thức P = 24 : (6 - x), giá trị của P bằng bao nhiêu nếu x = 2?", ans: "6" },
+    { id: 69, q: "Cho biểu thức chứa ba chữ A = m x n x p. Tính giá trị của A với m = 2, n = 3, p = 5.", ans: "30" },
+    { id: 70, q: "Tính giá trị của biểu thức (a - b) x 999 khi biết a = 25 và b = 25.", ans: "0" },
+    { id: 71, q: "Đội Một trồng được 80 cây. Đội Hai trồng được nhiều hơn đội Một 15 cây. Đội Ba trồng được ít hơn đội Hai 10 cây. Hỏi cả ba đội trồng được bao nhiêu cây?", ans: "260", type: "3step" },
+    { id: 72, q: "Lan mua 4 quyển vở, mỗi quyển giá 7 000 đồng và mua 3 cây bút, mỗi cây giá 5 000 đồng. Lan đưa cô bán hàng tờ tiền 50 000 đồng. Hỏi cô bán hàng phải trả lại Lan bao nhiêu tiền thừa?", ans: "7000", type: "3step" },
+    { id: 73, q: "Có 48 quả cam chia đều vào các túi, mỗi túi 6 quả và 40 quả quýt chia đều vào các túi, mỗi túi 5 quả. Hỏi tổng số túi cam và túi quýt thu được là bao nhiêu túi?", ans: "16", type: "3step" },
+    { id: 74, q: "Đàn gà nhà An có 150 con. Đàn gà nhà Bình ít hơn nhà An 30 con. Đàn gà nhà Cường nhiều hơn nhà An 50 con. Hỏi cả ba nhà có tất cả bao nhiêu con gà?", ans: "470", type: "3step" },
+    { id: 75, q: "Một thùng chứa 150 lít dầu. Lần thứ nhất người ta bán đi 30 lít. Lần thứ hai bán được gấp đôi lần thứ nhất. Lần thứ ba bán đi 40 lít. Hỏi trong thùng còn lại bao nhiêu lít dầu?", ans: "20", type: "3step" },
+    { id: 76, q: "Ngày thứ Nhất cửa hàng bán được 25 chiếc xe đạp. Ngày thứ Hai bán được nhiều hơn ngày thứ Nhất 7 chiếc. Ngày thứ Ba bán được nhiều hơn ngày thứ Hai 5 chiếc. Hỏi cả ba ngày cửa hàng bán được bao nhiêu chiếc xe đạp?", ans: "94", type: "3step" },
+    { id: 77, q: "Một xe tải chuyến thứ nhất chở được 2 500 kg gạo. Chuyến thứ hai chở nhiều hơn chuyến thứ nhất 500 kg gạo. Chuyến thứ ba chở ít hơn chuyến thứ hai 300 kg gạo. Hỏi cả ba chuyến xe chở được bao nhiêu ki-lô-gam gạo?", ans: "8200", type: "3step" },
+    { id: 78, q: "Khối lớp Bốn quyên góp được 420 quyển sách. Khối lớp Ba quyên góp ít hơn khối bốn 80 quyển. Khối lớp Năm quyên góp nhiều hơn khối bốn 100 quyển. Hỏi cả ba khối quyên góp được bao nhiêu quyển sách?", ans: "1280", type: "3step" },
+    { id: 79, q: "Bác Hòa nuôi bầy vịt. Tuần đầu bán được 45 con. Tuần thứ hai bán gấp 3 lần tuần đầu. Tuần thứ ba bán được ít hơn tuần thứ hai 20 con. Hỏi cả ba tuần bác Hòa bán được bao nhiêu con vịt?", ans: "295", type: "3step" },
+    { id: 80, q: "Một kho chứa 5 000 kg muối. Lần đầu xuất kho 1 200 kg, lần thứ hai xuất kho gấp đôi lần đầu, lần thứ ba xuất kho 1 500 kg. Hỏi sau ba lần xuất, trong kho còn lại bao nhiêu ki-lô-gam muối?", ans: "0", type: "3step" }, 
+    { id: 81, q: "Cửa hàng có 3 bao đường. Bao thứ nhất nặng 50 kg, bao thứ hai nặng hơn bao thứ nhất 12 kg, bao thứ ba nhẹ hơn bao thứ hai 8 kg. Hỏi cả ba bao đường nặng bao nhiêu ki-lô-gam?", ans: "166", type: "3step" },
+    { id: 82, q: "Mai mua 3 hộp sữa, mỗi hộp giá 12 000 đồng và mua một cái bánh ngọt giá 25 000 đồng. Mai trả bằng tờ tiền 100 000 đồng. Hỏi Mai nhận lại bao nhiêu tiền thừa?", ans: "39000", type: "3step" },
+    { id: 83, q: "Một nông trại ngày đầu thu hoạch được 1 800 quả trứng. Ngày thứ hai thu hoạch ít hơn ngày đầu 300 quả. Ngày thứ ba thu hoạch nhiều hơn ngày thứ hai 500 quả. Hỏi cả ba ngày thu hoạch được bao nhiêu quả trứng?", ans: "5300", type: "3step" },
+    { id: 84, q: "Sợi dây thứ nhất dài 15 m. Sợi dây thứ hai dài gấp 3 lần sợi dây thứ nhất. Sợi dây thứ ba dài ngắn hơn sợi dây thứ hai 8 m. Tính tổng chiều dài của ba sợi dây.", ans: "97", type: "3step" },
+    { id: 85, q: "Ba xe ô tô chở khách. Xe thứ nhất chở 35 người, xe thứ hai chở nhiều hơn xe thứ nhất 5 người, xe thứ ba chở ít hơn xe thứ hai 7 người. Hỏi cả ba xe chở bao nhiêu hành khách?", ans: "108", type: "3step" },
+    { id: 86, q: "Minh xếp 60 viên bi vào các hộp, mỗi hộp 6 viên. Hùng xếp 72 viên bi vào các hộp, mỗi hộp 8 viên. Hỏi cả hai bạn xếp được tổng cộng bao nhiêu hộp bi?", ans: "19", type: "3step" },
+    { id: 87, q: "Một xưởng may ngày thứ nhất may được 120 bộ quần áo. Ngày thứ hai may được nhiều hơn ngày thứ nhất 30 bộ. Ngày thứ ba may được ít hơn tổng hai ngày đầu là 50 bộ. Hỏi cả ba ngày xưởng may được bao nhiêu bộ?", ans: "490", type: "3step" },
+    { id: 88, q: "Có 3 sọt trái cây. Sọt táo nặng 45 kg. Sọt xoài nặng hơn sọt táo 15 kg. Sọt ổi nhẹ hơn sọt xoài 10 kg. Tính tổng khối lượng 3 sọt trái cây.", ans: "155", type: "3step" },
+    { id: 89, q: "Một bể đang chứa 800 lít nước. Vòi một chảy vào 250 lít. Vòi hai chảy vào gấp đôi vòi một. Sau đó người ta dùng hết 400 lít. Hỏi trong bể còn lại bao nhiêu lít nước?", ans: "1150", type: "3step" },
+    { id: 90, q: "Tóm tắt: Vở toán: 35 quyển. Vở văn: Nhiều hơn vở toán 10 quyển. Vở vẽ: Ít hơn vở văn 5 quyển. Tính tổng số vở cả ba loại.", ans: "120", type: "3step" },
+    { id: 91, q: "Đặt tính rồi tính tổng: 45 329 + 38 105.", ans: "83434" },
+    { id: 92, q: "Đặt tính rồi tính hiệu: 87 654 - 9 325.", ans: "78329" },
+    { id: 93, q: "Đặt tính rồi tính tích: 6 028 x 7.", ans: "42196" },
+    { id: 94, q: "Đặt tính rồi tính thương: 34 812 : 6.", ans: "5802" },
+    { id: 95, q: "Đặt tính rồi tính: 72 593 - 48 261.", ans: "24332" },
+    { id: 96, q: "Tính giá trị biểu thức: 30 000 + 15 000 x 3.", ans: "75000" },
+    { id: 97, q: "Tính giá trị biểu thức: 80 000 - 40 000 : 5.", ans: "72000" },
+    { id: 98, q: "Tính giá trị biểu thức: 12 000 x (24 : 6).", ans: "48000" },
+    { id: 99, q: "Một sân vận động có tổng cộng 25 500 khán giả, trong đó có 8 200 khán giả nữ. Hỏi số khán giả nam nhiều hơn số khán giả nữ bao nhiêu người?", ans: "9100", img: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=600" },
+    { id: 100, q: "Có 5 xe tải, mỗi xe chở 3 200 kg mì gói đến cứu trợ vùng lũ lụt. Toàn bộ số mì đó được chia đều cho 4 xã. Hỏi mỗi xã nhận được bao nhiêu ki-lô-gam mì gói?", ans: "4000", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600" }
+  ];
+
+  let shuffledQuestions = [];
+  let currentQuestionIndex = 0;
+  let studentName = "";
+
+  // Thuật toán trộn câu hỏi ngẫu nhiên khi học sinh bắt đầu đăng nhập
+  function shuffleArray(array) {
+    let currentIndex = array.length, randomIndex;
+    while (currentIndex != 0) {
+      randomIndex = Math.floor(Math.random() * currentIndex);
+      currentIndex--;
+      [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+    }
+    return array;
+  }
+
+  function batDauHoc() {
+    const nameInput = document.getElementById('student-name').value.trim();
+    if (nameInput === "") {
+      document.getElementById('login-msg').innerText = "Vui lòng điền tên trước khi làm bài!";
+      return;
+    }
+    studentName = nameInput;
+    shuffledQuestions = shuffleArray([...dataQuestions]); // Trộn câu hỏi
+    
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    if (currentQuestionIndex >= shuffledQuestions.length) {
+      document.getElementById('quiz-screen').innerHTML = "<h3>Chúc mừng em đã hoàn thành toàn bộ 100 câu hỏi ôn tập toán xuất sắc!</h3>";
+      return;
+    }
+    
+    const currentQuestion = shuffledQuestions[currentQuestionIndex];
+    document.getElementById('progress-text').innerText = "Câu hỏi: " + (currentQuestionIndex + 1) + " / " + shuffledQuestions.length;
+    document.getElementById('question-text').innerText = `[Mã câu: ${currentQuestion.id}] - ${currentQuestion.q}`;
+    
+    const imgElement = document.getElementById('question-image');
+    if (currentQuestion.img) {
+      imgElement.src = currentQuestion.img;
+      imgElement.style.display = "inline-block";
+    } else {
+      imgElement.style.display = "none";
+      imgElement.src = "";
+    }
+
+    // Kiểm tra loại giao diện cần hiển thị
+    if (currentQuestion.type === "3step") {
+      document.getElementById('single-input-zone').style.display = 'none';
+      document.getElementById('multi-input-zone').style.display = 'block';
+      
+      document.getElementById('lg1').value = ""; document.getElementById('pt1').value = "";
+      document.getElementById('lg2').value = ""; document.getElementById('pt2').value = "";
+      document.getElementById('lg3').value = ""; document.getElementById('pt3').value = "";
+    } else {
+      document.getElementById('single-input-zone').style.display = 'block';
+      document.getElementById('multi-input-zone').style.display = 'none';
+      document.getElementById('answer-input').value = "";
+    }
+
+    document.getElementById('msg-box').innerText = "";
+  }
+
+  function kiemTraKhaiQuat() {
+    const currentQuestion = shuffledQuestions[currentQuestionIndex];
+    const msgBox = document.getElementById('msg-box');
+    let isCorrect = false;
+    let loggedStudentAns = "";
+
+    if (currentQuestion.type === "3step") {
+      const lg1 = document.getElementById('lg1').value.trim();
+      const pt1 = document.getElementById('pt1').value.trim();
+      const lg2 = document.getElementById('lg2').value.trim();
+      const pt2 = document.getElementById('pt2').value.trim();
+      const lg3 = document.getElementById('lg3').value.trim();
+      const pt3 = document.getElementById('pt3').value.trim();
+
+      if (!lg1 || !pt1 || !lg2 || !pt2 || !lg3 || !pt3) {
+        alert("Em cần điền đầy đủ tất cả các ô lời giải và phép tính!");
+        return;
+      }
+
+      loggedStudentAns = `B1: ${lg1} -> ${pt1} | B2: ${lg2} -> ${pt2} | B3: ${lg3} -> ${pt3}`;
+
+      const chuanHoaPt3 = pt3.toLowerCase().replace(/\s+/g, '');
+      const chuanHoaAns = currentQuestion.ans.toLowerCase().replace(/\s+/g, '');
+
+      // So khớp kết quả cuối cùng ở bước 3
+      if (chuanHoaPt3.includes(chuanHoaAns)) {
+        isCorrect = true;
+      }
+
+    } else {
+      const userInput = document.getElementById('answer-input').value.trim();
+      if (userInput === "") {
+        alert("Em cần nhập câu trả lời vào ô trống!");
+        return;
+      }
+      loggedStudentAns = userInput;
+
+      const chuanHoaUser = userInput.toLowerCase().replace(/\s+/g, '');
+      const chuanHoaAns = currentQuestion.ans.toLowerCase().replace(/\s+/g, '');
+      if (chuanHoaUser === chuanHoaAns) {
+        isCorrect = true;
+      }
+    }
+
+    let resultStatus = isCorrect ? "Đúng" : "Sai";
+    
+    // Gửi dữ liệu kết quả trực tiếp về Google Sheet thông qua hàm Apps Script backend
+    luuKetQuaLenSheet(currentQuestion.id, currentQuestion.q, loggedStudentAns, currentQuestion.ans, resultStatus);
+
+    if (isCorrect) {
+      msgBox.className = "message success";
+      msgBox.innerText = "Chính xác! Đang chuẩn bị chuyển sang câu tiếp theo...";
+
+      setTimeout(function() {
+        currentQuestionIndex++;
+        loadQuestion();
+      }, 1000);
+    } else {
+      msgBox.className = "message error";
+      msgBox.innerText = "Chưa chính xác rồi! Em hãy kiểm tra lại các lời giải hoặc tính toán lại đáp số nhé.";
+    }
+  }
+
+  // Hàm kết nối kỹ thuật thực thi hàm tại Mã.gs
+  function luuKetQuaLenSheet(questionId, questionText, studentAns, correctAns, status) {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withFailureHandler(function(error) { console.error("Lỗi đồng bộ Sheet:", error); })
+        .ghiLogKetQua(studentName, questionId, questionText, studentAns, correctAns, status);
+    }
+  }
+</script>
+
+</body>
+</html>
